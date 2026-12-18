@@ -60,12 +60,15 @@ await ctx.route('https://*.xunlei.com/**', async (route) => {
   const cors = { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-range,content-length' };
   if (scenario === 'probe403' && range === 'bytes=0-0')
     return route.fulfill({ status: 403, headers: cors, body: 'forbidden' });
+  if (scenario === 'sizemismatch' && range === 'bytes=0-0')
+    return route.fulfill({ status: 206, headers: { ...cors, 'content-range': `bytes 0-0/${FILE_SIZE + 100}`, 'content-length': '1' }, body: FILE_BUF.subarray(0, 1) });
   if ((scenario === 'chunk503' || scenario === 'chunk404') && range !== 'bytes=0-0')
     return route.fulfill({ status: scenario === 'chunk503' ? 503 : 404, headers: cors, body: 'err' });
   const m = range.match(/bytes=(\d+)-(\d+)/);
   if (m) {
     const s = +m[1], e = Math.min(+m[2], FILE_SIZE - 1);
     if (scenario === 'ok' && range !== 'bytes=0-0') await new Promise(r => setTimeout(r, 350)); // 放慢看进度
+    if (scenario === 'truncated' && range !== 'bytes=0-0') { const half = Math.floor((e - s + 1) / 2); return route.fulfill({ status: 206, headers: { ...cors, 'content-range': `bytes ${s}-${e}/${FILE_SIZE}`, 'content-length': String(half) }, body: FILE_BUF.subarray(s, s + half) }); }
     return route.fulfill({ status: 206, headers: { ...cors, 'content-range': `bytes ${s}-${e}/${FILE_SIZE}`, 'content-length': String(e - s + 1), 'content-type': 'application/zip' }, body: FILE_BUF.subarray(s, e + 1) });
   }
   return route.fulfill({ status: 200, headers: { ...cors, 'content-length': String(FILE_SIZE) }, body: FILE_BUF });
@@ -149,8 +152,8 @@ await page.screenshot({ path: path.join(OUT, '02-dialog.png') });
 await page.evaluate(() => { [...document.querySelectorAll('.ls-clean-wrap button')].find(b => b.textContent.includes('复制直链')).click(); });
 await page.waitForTimeout(500);
 const copyTxt = await page.evaluate(() => [...document.querySelectorAll('.ls-clean-wrap button')].map(b => b.textContent.trim()).join('|'));
-const verBadge = await page.evaluate(() => document.querySelector('.ls-clean-wrap')?.textContent.includes('LinkSwift 手机版 v' + '1.2.6'));
-check('弹窗显示版本号 v1.2.6', !!verBadge);
+const verBadge = await page.evaluate((v) => document.querySelector('.ls-clean-wrap')?.textContent.includes('LinkSwift 手机版 v' + v), VERSION);
+check('弹窗显示版本号 v'+VERSION, !!verBadge);
 check('复制直链按钮反馈', copyTxt.includes('已复制'), copyTxt);
 
 // 4) 多线程下载成功（探针+分片+拼Blob+触发下载，校验内容哈希）
@@ -172,6 +175,7 @@ if (dl) {
   dlDetail = `name=${dl.suggestedFilename()} size=${buf.length} shaMatch=${dlOk}`;
 }
 check('多线程下载完成且内容完整', dlOk, dlDetail);
+check('保存文件名带正确后缀(米麻薯.zip)', !!dl && dl.suggestedFilename() === '米麻薯.zip', dl ? dl.suggestedFilename() : 'none');
 check('多线程进度显示', !!sawProgress, sawProgress);
 const chunkReqs = reqLog.filter(r => r.range && r.range !== 'bytes=0-0');
 check('探针+分片请求发出', reqLog.some(r => r.range === 'bytes=0-0') && chunkReqs.length >= 4, `probe+${chunkReqs.length} chunks`);
@@ -195,6 +199,21 @@ async function errorScenario(name, sc, expectSub, shot) {
 await errorScenario('分片503报错横幅(原主机重试+镜像兜底)', 'chunk503', 'HTTP503', '04-error-503.png');
 await errorScenario('分片404报错横幅', 'chunk404', 'HTTP404', '05-error-404.png');
 await errorScenario('探针403报错横幅', 'probe403', '探针返回403', '06-error-probe403.png');
+// 截断分片/大小不一致：不得保存半成品（无 download 事件）
+async function noSaveScenario(name, sc, expectSub) {
+  scenario = sc;
+  let dlCount = 0; const onDl = () => dlCount++;
+  page.on('download', onDl);
+  await page.evaluate(() => { const b = document.getElementById('ls-mobile-banner'); if (b) b.remove(); });
+  await page.waitForFunction(() => [...document.querySelectorAll('.ls-clean-wrap button')].some(b => b.textContent.includes('多线程下载')), null, { timeout: 8000 }).catch(() => {});
+  await page.evaluate(() => { [...document.querySelectorAll('.ls-clean-wrap button')].find(b => b.textContent.includes('多线程')).click(); });
+  const ok = await page.waitForFunction((sub) => { const b = document.getElementById('ls-mobile-banner'); return b && b.textContent.includes(sub); }, expectSub, { timeout: 25000 }).then(() => true).catch(() => false);
+  await page.waitForTimeout(800);
+  page.off('download', onDl);
+  check(name, ok && dlCount === 0, `bannerOk=${ok} downloads=${dlCount}`);
+}
+await noSaveScenario('分片截断不保存半成品', 'truncated', '分片长度不对');
+await noSaveScenario('取链大小不一致拦下不保存', 'sizemismatch', '取链大小不一致');
 scenario = 'ok';
 
 // 6) 文件选择器流程（取消勾选后点下载助手）

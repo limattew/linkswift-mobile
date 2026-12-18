@@ -1,7 +1,7 @@
 {
-  "version": "1.2.6",
-  "passed": 21,
-  "total": 21,
+  "version": "1.2.7",
+  "passed": 24,
+  "total": 24,
   "results": [
     {
       "name": "脚本启动 __lsMainReady",
@@ -54,7 +54,7 @@
       "detail": "overflowY=auto touchAction=pan-y"
     },
     {
-      "name": "弹窗显示版本号 v1.2.6",
+      "name": "弹窗显示版本号 v1.2.7",
       "ok": true,
       "detail": ""
     },
@@ -67,6 +67,11 @@
       "name": "多线程下载完成且内容完整",
       "ok": true,
       "detail": "name=米麻薯.zip size=3670016 shaMatch=true"
+    },
+    {
+      "name": "保存文件名带正确后缀(米麻薯.zip)",
+      "ok": true,
+      "detail": "米麻薯.zip"
     },
     {
       "name": "多线程进度显示",
@@ -92,6 +97,16 @@
       "name": "探针403报错横幅",
       "ok": true,
       "detail": "多线程下不了（探针返回403）。改点「☁️ 光鸭云添加」在Alook里转存高速下，或「Alook下载」慢速下"
+    },
+    {
+      "name": "分片截断不保存半成品",
+      "ok": true,
+      "detail": "bannerOk=true downloads=0"
+    },
+    {
+      "name": "取链大小不一致拦下不保存",
+      "ok": true,
+      "detail": "bannerOk=true downloads=0"
     },
     {
       "name": "读不到勾选时弹文件选择器",

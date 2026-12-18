@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name              LinkSwift（手机适配版）
 // @namespace         github.com/limattew
-// @version           1.2.6
+// @version           1.2.7
 // @updateURL         https://raw.githubusercontent.com/limattew/linkswift-mobile/main/LinkSwift-mobile.user.js
 // @downloadURL       https://raw.githubusercontent.com/limattew/linkswift-mobile/main/LinkSwift-mobile.user.js
 // @author            Hmjz100、油小猴
@@ -147,7 +147,7 @@
 	var W = window;
 	// GM_info
 	if (typeof W.GM_info === "undefined") {
-		W.GM_info = { script: { author: "Hmjz100、油小猴", name: "LinkSwift（手机适配版）", version: "1.2.6" }, scriptHandler: "mobile-polyfill", version: "" };
+		W.GM_info = { script: { author: "Hmjz100、油小猴", name: "LinkSwift（手机适配版）", version: "1.2.7" }, scriptHandler: "mobile-polyfill", version: "" };
 	}
 	// 存储：localStorage
 	var LS_PREFIX = "LinkSwift-mobile:";
@@ -360,6 +360,7 @@
 		setTimeout(function () {
 			document.removeEventListener("visibilitychange", onVis);
 			if (btn && label) btn.textContent = label;
+			if (W.__lsBanner) W.__lsBanner("Alook下载已调起" + (name ? "（" + name + "）" : "") + "：等下载管理里进度100%再打开，.down是没下完的临时文件不能用。" + (limit ? "⚠️" + limit.note : ""));
 			if (!hidden && W.__lsBanner) W.__lsBanner("没跳到Alook下载？直链已复制" + (name ? "（" + name + "）" : "") + "：打开Alook→下载管理→＋新建下载→粘贴。" + (limit ? "⚠️" + limit.note : ""));
 		}, 2800);
 	};
@@ -380,6 +381,14 @@
 	var lsFmtSize = function (n) { return n > 1048576 ? (n / 1048576).toFixed(1) + "MB" : Math.ceil(n / 1024) + "KB"; };
 	// 1.2.3 迅雷镜像域名（提取自脚本配置 config.$xunlei.api.mirror，共202个）：分片轮换主机绕同主机并发503
 	var LS_XL_MIRRORS = ["vod0780-aliyun04-vip-lixian.xunlei.com", "vod0781-aliyun04-vip-lixian.xunlei.com", "vod3379-aliyun04-vip-lixian.xunlei.com", "vod3429-aliyun04-vip-lixian.xunlei.com", "vod3459-aliyun04-vip-lixian.xunlei.com", "vod3533-aliyun04-vip-lixian.xunlei.com", "vod4252-aliyun04-vip-lixian.xunlei.com", "vod4253-aliyun04-vip-lixian.xunlei.com", "vod4320-aliyun04-vip-lixian.xunlei.com", "vod4321-aliyun04-vip-lixian.xunlei.com", "vod0555-aliyun06-vip-lixian.xunlei.com", "vod0556-aliyun06-vip-lixian.xunlei.com", "vod1284-aliyun06-vip-lixian.xunlei.com", "vod1285-aliyun06-vip-lixian.xunlei.com", "vod1363-aliyun06-vip-lixian.xunlei.com", "vod1372-aliyun06-vip-lixian.xunlei.com", "vod1629-aliyun06-vip-lixian.xunlei.com", "vod1630-aliyun06-vip-lixian.xunlei.com", "vod1703-aliyun06-vip-lixian.xunlei.com", "vod1704-aliyun06-vip-lixian.xunlei.com", "vod1844-aliyun06-vip-lixian.xunlei.com", "vod0254-aliyun08-vip-lixian.xunlei.com", "vod0255-aliyun08-vip-lixian.xunlei.com", "vod0256-aliyun08-vip-lixian.xunlei.com", "vod0257-aliyun08-vip-lixian.xunlei.com", "vod0261-aliyun08-vip-lixian.xunlei.com", "vod0262-aliyun08-vip-lixian.xunlei.com", "vod0263-aliyun08-vip-lixian.xunlei.com", "vod0264-aliyun08-vip-lixian.xunlei.com", "vod0759-aliyun08-vip-lixian.xunlei.com", "vod0760-aliyun08-vip-lixian.xunlei.com", "vod9410-aliyun08-vip-lixian.xunlei.com", "vod9411-aliyun08-vip-lixian.xunlei.com", "vod9412-aliyun08-vip-lixian.xunlei.com", "vod0080-b02-vip-lixian.xunlei.com", "vod0432-b02-vip-lixian.xunlei.com", "vod0531-b02-vip-lixian.xunlei.com", "vod0532-b02-vip-lixian.xunlei.com", "vod0533-b02-vip-lixian.xunlei.com", "vod0534-b02-vip-lixian.xunlei.com", "vod0537-b02-vip-lixian.xunlei.com", "vod0563-b02-vip-lixian.xunlei.com", "vod0565-b02-vip-lixian.xunlei.com", "vod0566-b02-vip-lixian.xunlei.com", "vod0568-b02-vip-lixian.xunlei.com", "vod0571-b02-vip-lixian.xunlei.com", "vod0572-b02-vip-lixian.xunlei.com", "vod0573-b02-vip-lixian.xunlei.com", "vod0595-b02-vip-lixian.xunlei.com", "vod0596-b02-vip-lixian.xunlei.com", "vod0597-b02-vip-lixian.xunlei.com", "vod0598-b02-vip-lixian.xunlei.com", "vod0636-b02-vip-lixian.xunlei.com", "vod0637-b02-vip-lixian.xunlei.com", "vod0638-b02-vip-lixian.xunlei.com", "vod0639-b02-vip-lixian.xunlei.com", "vod0640-b02-vip-lixian.xunlei.com", "vod0641-b02-vip-lixian.xunlei.com", "vod0642-b02-vip-lixian.xunlei.com", "vod0643-b02-vip-lixian.xunlei.com", "vod0644-b02-vip-lixian.xunlei.com", "vod0645-b02-vip-lixian.xunlei.com", "vod0646-b02-vip-lixian.xunlei.com", "vod0647-b02-vip-lixian.xunlei.com", "vod0648-b02-vip-lixian.xunlei.com", "vod0649-b02-vip-lixian.xunlei.com", "vod0650-b02-vip-lixian.xunlei.com", "vod0651-b02-vip-lixian.xunlei.com", "vod0652-b02-vip-lixian.xunlei.com", "vod0653-b02-vip-lixian.xunlei.com", "vod0654-b02-vip-lixian.xunlei.com", "vod0725-b02-vip-lixian.xunlei.com", "vod0726-b02-vip-lixian.xunlei.com", "vod0727-b02-vip-lixian.xunlei.com", "vod0006-b05-vip-lixian.xunlei.com", "vod0009-b05-vip-lixian.xunlei.com", "vod0010-b05-vip-lixian.xunlei.com", "vod0011-b05-vip-lixian.xunlei.com", "vod0012-b05-vip-lixian.xunlei.com", "vod0013-b05-vip-lixian.xunlei.com", "vod0014-b05-vip-lixian.xunlei.com", "vod0043-b05-vip-lixian.xunlei.com", "vod0044-b05-vip-lixian.xunlei.com", "vod0045-b05-vip-lixian.xunlei.com", "vod0051-b05-vip-lixian.xunlei.com", "vod0053-b05-vip-lixian.xunlei.com", "vod0054-b05-vip-lixian.xunlei.com", "vod0055-b05-vip-lixian.xunlei.com", "vod0139-b05-vip-lixian.xunlei.com", "vod0140-b05-vip-lixian.xunlei.com", "vod0141-b05-vip-lixian.xunlei.com", "vod0142-b05-vip-lixian.xunlei.com", "vod0143-b05-vip-lixian.xunlei.com", "vod0349-b05-vip-lixian.xunlei.com", "vod0001-c01-vip-lixian.xunlei.com", "vod0002-c01-vip-lixian.xunlei.com", "vod0003-c01-vip-lixian.xunlei.com", "vod0004-c01-vip-lixian.xunlei.com", "vod0005-c01-vip-lixian.xunlei.com", "vod0070-h01-vip-lixian.xunlei.com", "vod0071-h01-vip-lixian.xunlei.com", "vod0074-h01-vip-lixian.xunlei.com", "vod0075-h01-vip-lixian.xunlei.com", "vod0131-h01-vip-lixian.xunlei.com", "vod0132-h01-vip-lixian.xunlei.com", "vod0153-h01-vip-lixian.xunlei.com", "vod0088-h04-vip-lixian.xunlei.com", "vod0089-h04-vip-lixian.xunlei.com", "vod0090-h04-vip-lixian.xunlei.com", "vod0091-h04-vip-lixian.xunlei.com", "vod0092-h04-vip-lixian.xunlei.com", "vod0093-h04-vip-lixian.xunlei.com", "vod0094-h04-vip-lixian.xunlei.com", "vod0097-h04-vip-lixian.xunlei.com", "vod0098-h04-vip-lixian.xunlei.com", "vod0099-h04-vip-lixian.xunlei.com", "vod0100-h04-vip-lixian.xunlei.com", "vod0101-h04-vip-lixian.xunlei.com", "vod0105-h04-vip-lixian.xunlei.com", "vod0128-h04-vip-lixian.xunlei.com", "vod0129-h04-vip-lixian.xunlei.com", "vod0143-h04-vip-lixian.xunlei.com", "vod0317-h04-vip-lixian.xunlei.com", "vod0318-h04-vip-lixian.xunlei.com", "vod0319-h04-vip-lixian.xunlei.com", "vod0320-h04-vip-lixian.xunlei.com", "vod0003-h05-vip-lixian.xunlei.com", "vod0004-h05-vip-lixian.xunlei.com", "vod0007-h05-vip-lixian.xunlei.com", "vod0008-h05-vip-lixian.xunlei.com", "vod0009-h05-vip-lixian.xunlei.com", "vod0010-h05-vip-lixian.xunlei.com", "vod0012-h05-vip-lixian.xunlei.com", "vod0013-h05-vip-lixian.xunlei.com", "vod0014-h05-vip-lixian.xunlei.com", "vod0017-h05-vip-lixian.xunlei.com", "vod0097-h05-vip-lixian.xunlei.com", "vod0098-h05-vip-lixian.xunlei.com", "vod0099-h05-vip-lixian.xunlei.com", "vod0116-h05-vip-lixian.xunlei.com", "vod0117-h05-vip-lixian.xunlei.com", "vod0121-h05-vip-lixian.xunlei.com", "vod0122-h05-vip-lixian.xunlei.com", "vod0131-h05-vip-lixian.xunlei.com", "vod0145-h05-vip-lixian.xunlei.com", "vod0146-h05-vip-lixian.xunlei.com", "vod0184-h05-vip-lixian.xunlei.com", "vod0185-h05-vip-lixian.xunlei.com", "vod0221-h05-vip-lixian.xunlei.com", "vod0222-h05-vip-lixian.xunlei.com", "vod0223-h05-vip-lixian.xunlei.com", "vod0224-h05-vip-lixian.xunlei.com", "vod0225-h05-vip-lixian.xunlei.com", "vod0227-h05-vip-lixian.xunlei.com", "vod0252-h05-vip-lixian.xunlei.com", "vod0253-h05-vip-lixian.xunlei.com", "vod0254-h05-vip-lixian.xunlei.com", "vod0001-m01-vip-lixian.xunlei.com", "vod0002-m01-vip-lixian.xunlei.com", "vod0003-m01-vip-lixian.xunlei.com", "vod0006-m01-vip-lixian.xunlei.com", "vod0007-m01-vip-lixian.xunlei.com", "vod0008-m01-vip-lixian.xunlei.com", "vod0010-m01-vip-lixian.xunlei.com", "vod0011-m01-vip-lixian.xunlei.com", "vod0012-m01-vip-lixian.xunlei.com", "vod0013-m01-vip-lixian.xunlei.com", "vod0014-m01-vip-lixian.xunlei.com", "vod0019-m01-vip-lixian.xunlei.com", "vod0020-m01-vip-lixian.xunlei.com", "vod0021-m01-vip-lixian.xunlei.com", "vod0022-m01-vip-lixian.xunlei.com", "vod0064-txyun08-vip-lixian.xunlei.com", "vod0065-txyun08-vip-lixian.xunlei.com", "vod0066-txyun08-vip-lixian.xunlei.com", "vod0067-txyun08-vip-lixian.xunlei.com", "vod0068-txyun08-vip-lixian.xunlei.com", "vod0069-txyun08-vip-lixian.xunlei.com", "vod0070-txyun08-vip-lixian.xunlei.com", "vod0340-txyun08-vip-lixian.xunlei.com", "vod0341-txyun08-vip-lixian.xunlei.com", "vod0032-z01-vip-lixian.xunlei.com", "vod0035-z01-vip-lixian.xunlei.com", "vod0036-z01-vip-lixian.xunlei.com", "vod0037-z01-vip-lixian.xunlei.com", "vod0038-z01-vip-lixian.xunlei.com", "vod0039-z01-vip-lixian.xunlei.com", "vod0040-z01-vip-lixian.xunlei.com", "vod0041-z01-vip-lixian.xunlei.com", "vod0042-z01-vip-lixian.xunlei.com", "vod0091-z01-vip-lixian.xunlei.com", "vod0093-z01-vip-lixian.xunlei.com", "vod0131-z01-vip-lixian.xunlei.com", "vod0135-z01-vip-lixian.xunlei.com", "vod0136-z01-vip-lixian.xunlei.com", "vod0146-z01-vip-lixian.xunlei.com", "vod0155-z01-vip-lixian.xunlei.com", "vod0156-z01-vip-lixian.xunlei.com", "vod0167-z01-vip-lixian.xunlei.com", "vod0195-z01-vip-lixian.xunlei.com", "vod0196-z01-vip-lixian.xunlei.com", "vod0281-z01-vip-lixian.xunlei.com"];
+	// 1.2.7 文件名兜底：取链名缺失/无后缀时从直链路径补，清洗路径分隔符，避免落盘成 download/.down
+	var lsSafeName = function (name, url) {
+		var n = String(name || "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").trim();
+		if (!n || !/\.[A-Za-z0-9]{1,10}$/.test(n)) {
+			try { var pn = decodeURIComponent(new URL(url).pathname.split("/").pop() || ""); if (/\.[A-Za-z0-9]{1,10}$/.test(pn)) n = n ? n.replace(/\.+$/, "") + pn.slice(pn.lastIndexOf(".")) : pn; } catch (e) {}
+		}
+		return n || "download.bin";
+	};
 	var lsMultiDownload = function (url, btn, label, name, sizeHint) {
 		var size = parseInt(sizeHint, 10) || 0;
 		if (size > 1024 * 1024 * 1024) { if (W.__lsBanner) W.__lsBanner("文件超过1GB，手机内存拼Blob会爆，已拦下：改用「光鸭云添加」转存后在Alook里下，或「Alook下载」"); return; }
@@ -394,29 +403,43 @@
 			var total = parseInt((cr.match(/\/(\d+)$/) || [])[1], 10) || size;
 			if (r.status !== 206 || !total) { fail(r.status === 200 ? "直链不支持Range分片" : "探针返回" + r.status); return; }
 			if (total > 1024 * 1024 * 1024) { fail("文件超过1GB内存上限"); return; }
-			// 1.2.5 迅雷：原主机4并发+150ms错峰分片优先（镜像换主机签名不认、真机404），失败才镜像兜底退避重试；其他网盘保持12线程
+			if (size && total !== size) { fail("取链大小不一致：直链" + total + "字节，取链" + size + "字节，已拦下不保存半成品，请重新取链"); return; }
+			// 1.2.7 迅雷：原主机6并发+100ms错峰、动态分片(1-4MB)优先（镜像换主机签名不认、真机404），失败才镜像兜底退避重试；其他网盘保持12线程
 			var xlHost = ""; try { xlHost = new URL(url).host; } catch (e) {}
 			var isXL = /xunlei\.com$/i.test(xlHost);
 			var mirrors = [];
 			if (isXL) { mirrors = LS_XL_MIRRORS.slice(); for (var mi = mirrors.length - 1; mi > 0; mi--) { var mj = Math.floor(Math.random() * (mi + 1)); var mt = mirrors[mi]; mirrors[mi] = mirrors[mj]; mirrors[mj] = mt; } }
 			var chunkUrl = function (i, n) { return isXL && mirrors.length && n >= 2 ? url.replace(xlHost, mirrors[(i + n) % mirrors.length]) : url; };
-			var THREADS = isXL ? 4 : 12, CHUNK = 1024 * 1024;
+			var THREADS = isXL ? 6 : 12, CHUNK = Math.max(1024 * 1024, Math.min(4 * 1024 * 1024, Math.ceil(total / (THREADS * 4))));
 			var chunks = [], loaded = 0, next = 0, startT = Date.now(), aborted = false;
 			var totalChunks = Math.ceil(total / CHUNK);
 			var worker = function () {
 				if (aborted || next >= totalChunks) return Promise.resolve();
 				var i = next++, start = i * CHUNK, end = Math.min(start + CHUNK - 1, total - 1);
 				var attempt = function (n) {
+					var got = 0;
 					return fetch(chunkUrl(i, n), { headers: { "Range": "bytes=" + start + "-" + end }, credentials: "omit" })
-						.then(function (rr) { if (rr.status !== 206 && rr.status !== 200) throw new Error("HTTP" + rr.status); return rr.arrayBuffer(); })
+						.then(function (rr) {
+							if (rr.status !== 206 && rr.status !== 200) throw new Error("HTTP" + rr.status);
+							if (!rr.body || !rr.body.getReader) return rr.arrayBuffer();
+							var reader = rr.body.getReader(), parts = [], plen = 0;
+							var pump = function () { return reader.read().then(function (r) {
+								if (r.done) { var out = new Uint8Array(plen), off = 0; parts.forEach(function (q) { out.set(q, off); off += q.byteLength; }); return out.buffer; }
+								parts.push(r.value); plen += r.value.byteLength;
+								if (rr.status === 206) { got = plen; var cur = loaded + got; if (btn) { var sp2 = cur / Math.max(1, (Date.now() - startT) / 1000); btn.textContent = "⏳ 多线程 " + Math.min(99, Math.floor(cur * 100 / total)) + "% · " + lsFmtSize(sp2) + "/s"; } }
+								return pump();
+							}); };
+							return pump();
+						})
 						.then(function (buf) {
-							if (buf.byteLength !== end - start + 1) throw new Error("分片长度不对");
+							if (buf.byteLength === total && total !== end - start + 1) buf = buf.slice(start, end + 1); // 服务器忽略Range回整文件时切片
+							if (buf.byteLength !== end - start + 1) throw new Error("分片长度不对（应" + (end - start + 1) + "实" + buf.byteLength + "）");
 							chunks[i] = buf; loaded += buf.byteLength;
 							if (btn) { var sp = loaded / Math.max(1, (Date.now() - startT) / 1000); btn.textContent = "⏳ 多线程 " + Math.floor(loaded * 100 / total) + "% · " + lsFmtSize(sp) + "/s"; }
 						})
 						.catch(function (e) {
 							if (n < 3 && !aborted) {
-								if (isXL) { var wait = Math.min(3000, 1000 * (n + 1)) + Math.floor(Math.random() * 500); return new Promise(function (res) { setTimeout(res, wait); }).then(function () { return attempt(n + 1); }); }
+								if (isXL) { var wait = Math.min(2000, 500 * (n + 1)) + Math.floor(Math.random() * 500); return new Promise(function (res) { setTimeout(res, wait); }).then(function () { return attempt(n + 1); }); }
 								return attempt(n + 1);
 							}
 							aborted = true; throw new Error((e && e.message || e) + (isXL ? "（原主机重试+镜像兜底仍失败）" : ""));
@@ -424,15 +447,17 @@
 				};
 				return attempt(0).then(worker);
 			};
-			var pool = []; for (var t = 0; t < Math.min(THREADS, totalChunks); t++) { (function (tt) { pool.push(isXL ? new Promise(function (res) { setTimeout(res, tt * 150); }).then(worker) : worker()); })(t); }
+			var pool = []; for (var t = 0; t < Math.min(THREADS, totalChunks); t++) { (function (tt) { pool.push(isXL ? new Promise(function (res) { setTimeout(res, tt * 100); }).then(worker) : worker()); })(t); }
 			Promise.all(pool).then(function () {
 				var blob = new Blob(chunks); chunks = null;
+				if (loaded !== total || blob.size !== total) { fail("完整性校验失败：应" + total + "字节实" + blob.size + "字节，未保存半成品，请重试或改光鸭云添加"); return; }
+				var saveName = lsSafeName(name, url);
 				var a = document.createElement("a");
-				a.href = URL.createObjectURL(blob); a.download = name || "download";
+				a.href = URL.createObjectURL(blob); a.download = saveName;
 				document.body.appendChild(a); a.click(); a.remove();
 				setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
 				if (btn && label) btn.textContent = "✅ 多线程下完，已触发保存";
-				if (W.__lsBanner) W.__lsBanner("多线程下载完成（" + lsFmtSize(total) + "），已触发Alook保存；没弹保存就到Alook下载管理里看，或长按文件用分享存到「文件」");
+				if (W.__lsBanner) W.__lsBanner("多线程下载完成并校验完整（" + saveName + "，" + total + "字节），已触发Alook保存；没弹保存就到Alook下载管理里看，或长按文件用分享存到「文件」");
 				setTimeout(function () { if (btn && label) btn.textContent = label; }, 4000);
 			}).catch(function (e) { fail("分片请求失败：" + (e && e.message || e)); });
 		}).catch(function (e) { fail("探针请求失败：" + (e && e.message || "Failed to fetch")); });
