@@ -141,7 +141,12 @@ const dlg = await page.evaluate(() => {
   };
 });
 check('取链弹窗渲染', dlg.popup && !!dlg.itemName, `title=${dlg.title} file=${dlg.itemName}`);
-check('弹窗按钮齐全(多线程/Alook/光鸭/复制直链)', ['🚀 多线程下载', '⬇️ Alook下载', '☁️ 光鸭云添加', '📋 复制直链'].every(t => dlg.btns.includes(t)), dlg.btns.join(' | '));
+check('弹窗按钮齐全(Cloudn/多线程/Alook/光鸭/复制直链)', ['☁️ Cloudn高速下载', '🚀 多线程下载', '⬇️ Alook下载', '☁️ 光鸭云添加', '📋 复制直链'].every(t => dlg.btns.includes(t)), dlg.btns.join(' | '));
+check('Cloudn按钮是主按钮(第一位)', dlg.btns[0] === '☁️ Cloudn高速下载', dlg.btns[0] || 'none');
+const cloudnUrl = await page.evaluate(() => window.__lsCloudnResolveUrl ? window.__lsCloudnResolveUrl('https://pan.xunlei.com/s/ABC123?pwd=xy12') : '');
+check('Cloudn scheme 拼接正确', cloudnUrl === 'cloudn://resolve?text=' + encodeURIComponent('https://pan.xunlei.com/s/ABC123?pwd=xy12'), cloudnUrl);
+const shareDetect = await page.evaluate(() => window.__lsShareUrl ? window.__lsShareUrl() : 'missing');
+check('自己网盘页不误判分享链接', shareDetect === '', String(shareDetect));
 check('旧按钮(增强/IDM等)隐藏', dlg.oldBtns.length > 0 && dlg.oldBtns.every(b => b.disp === 'none'), JSON.stringify(dlg.oldBtns));
 check('弹窗字号正常(根字号37.5px下标题≤20px)', dlg.titleFont > 0 && dlg.titleFont <= 20, `titleFont=${dlg.titleFont}px`);
 check('弹窗宽度≤94vw', dlg.popupW <= dlg.vw * 0.94 + 2, `w=${Math.round(dlg.popupW)}/${dlg.vw}`);

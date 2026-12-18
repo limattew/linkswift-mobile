@@ -1,7 +1,7 @@
 {
-  "version": "1.2.7",
-  "passed": 24,
-  "total": 24,
+  "version": "1.2.8",
+  "passed": 27,
+  "total": 27,
   "results": [
     {
       "name": "脚本启动 __lsMainReady",
@@ -29,9 +29,24 @@
       "detail": "title=API 下载 file=米麻薯.zip"
     },
     {
-      "name": "弹窗按钮齐全(多线程/Alook/光鸭/复制直链)",
+      "name": "弹窗按钮齐全(Cloudn/多线程/Alook/光鸭/复制直链)",
       "ok": true,
-      "detail": "🚀 多线程下载 | ⬇️ Alook下载 | ☁️ 光鸭云添加 | 📋 复制直链"
+      "detail": "☁️ Cloudn高速下载 | 🚀 多线程下载 | ⬇️ Alook下载 | ☁️ 光鸭云添加 | 📋 复制直链"
+    },
+    {
+      "name": "Cloudn按钮是主按钮(第一位)",
+      "ok": true,
+      "detail": "☁️ Cloudn高速下载"
+    },
+    {
+      "name": "Cloudn scheme 拼接正确",
+      "ok": true,
+      "detail": "cloudn://resolve?text=https%3A%2F%2Fpan.xunlei.com%2Fs%2FABC123%3Fpwd%3Dxy12"
+    },
+    {
+      "name": "自己网盘页不误判分享链接",
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "旧按钮(增强/IDM等)隐藏",
@@ -54,14 +69,14 @@
       "detail": "overflowY=auto touchAction=pan-y"
     },
     {
-      "name": "弹窗显示版本号 v1.2.7",
+      "name": "弹窗显示版本号 v1.2.8",
       "ok": true,
       "detail": ""
     },
     {
       "name": "复制直链按钮反馈",
       "ok": true,
-      "detail": "🚀 多线程下载|⬇️ Alook下载|☁️ 光鸭云添加|✅ 已复制，粘到下载器"
+      "detail": "☁️ Cloudn高速下载|🚀 多线程下载|⬇️ Alook下载|☁️ 光鸭云添加|✅ 已复制，粘到下载器"
     },
     {
       "name": "多线程下载完成且内容完整",
@@ -76,7 +91,7 @@
     {
       "name": "多线程进度显示",
       "ok": true,
-      "detail": "⏳ 多线程 57% · 2.0MB/s"
+      "detail": "⏳ 多线程 28% · 1024KB/s"
     },
     {
       "name": "探针+分片请求发出",

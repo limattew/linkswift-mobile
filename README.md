@@ -14,6 +14,6 @@ https://raw.githubusercontent.com/limattew/linkswift-mobile/main/LinkSwift-mobil
 
 https://cdn.jsdelivr.net/gh/limattew/linkswift-mobile@main/LinkSwift-mobile.user.js
 
-装好后打开网盘网页版登录，点右下角「下载助手」取直链，再点 Alook下载 / 多线程下载 / 光鸭云添加。
+装好后打开网盘网页版登录，点右下角「下载助手」取直链，再点 Cloudn高速下载（一键跳 Cloudn 解析，分享页送分享链接高速）/ 多线程下载 / Alook下载 / 光鸭云添加。
 
 基于 [hmjz100/LinkSwift](https://github.com/hmjz100/LinkSwift) 修改，AGPL-3.0-or-later。

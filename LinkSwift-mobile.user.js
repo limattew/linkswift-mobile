@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name              LinkSwift（手机适配版）
 // @namespace         github.com/limattew
-// @version           1.2.7
+// @version           1.2.8
 // @updateURL         https://raw.githubusercontent.com/limattew/linkswift-mobile/main/LinkSwift-mobile.user.js
 // @downloadURL       https://raw.githubusercontent.com/limattew/linkswift-mobile/main/LinkSwift-mobile.user.js
 // @author            Hmjz100、油小猴
@@ -147,7 +147,7 @@
 	var W = window;
 	// GM_info
 	if (typeof W.GM_info === "undefined") {
-		W.GM_info = { script: { author: "Hmjz100、油小猴", name: "LinkSwift（手机适配版）", version: "1.2.7" }, scriptHandler: "mobile-polyfill", version: "" };
+		W.GM_info = { script: { author: "Hmjz100、油小猴", name: "LinkSwift（手机适配版）", version: "1.2.8" }, scriptHandler: "mobile-polyfill", version: "" };
 	}
 	// 存储：localStorage
 	var LS_PREFIX = "LinkSwift-mobile:";
@@ -497,7 +497,38 @@
 	};
 	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", lsGuangyaFill);
 	else lsGuangyaFill();
-	// 给取链弹窗每个文件加齐动作：多线程下载 / Alook下载 / 光鸭云添加 / 复制直链：Alook下载 / 复制直链 / 浏览器打开（MutationObserver 监听，不改核心逻辑）
+	// ===== 1.2.8 Cloudn 一键高速下载 =====
+	// Cloudn 官方 scheme：cloudn://resolve?text=<链接>（mengangs/Cloudn README + AppModel.handle 核实），
+	// 收到后自动进解析页并 submit。关键：送分享链接它才用自己账号+官方App UA重新取链高速下（迅雷实测2.1MB/s）；
+	// 送取链直链它走「直链」通道带浏览器UA（ResolveView.enqueueDirect 核实），可能仍被限速。所以分享页优先送当前分享链接，
+	// 自己网盘页没有分享链接时才送直链兜底，并提示。跳转前复制文本兜底：没装 Cloudn 也能粘贴到它解析页/长按图标「粘贴并解析」。
+	var lsShareUrl = function () {
+		var u = location.href;
+		if (/pan\.xunlei\.com\/s\//i.test(u)) return u;
+		if (/(pan|yun)\.baidu\.com\/(s|share)\//i.test(u)) return u;
+		if (/(aliyundrive|alipan)\.com\/s\//i.test(u)) return u;
+		if (/pan\.quark\.cn\/s\//i.test(u)) return u;
+		if (/drive\.uc\.cn\/s\//i.test(u)) return u;
+		if (/123(pan|684|865|912)?\.(com|cn)\/s\//i.test(u)) return u;
+		if (/cloud\.189\.cn\/(t|web\/share)\//i.test(u)) return u;
+		return "";
+	};
+	var lsCloudnResolveUrl = function (text) { return "cloudn://resolve?text=" + encodeURIComponent(text); };
+	W.__lsCloudnResolveUrl = lsCloudnResolveUrl;
+	W.__lsShareUrl = lsShareUrl;
+	var lsCloudnDownload = function (link, btn, label, name) {
+		var share = lsShareUrl();
+		var text = share || link;
+		try { W.GM_setClipboard(text); } catch (e) {}
+		if (btn) btn.textContent = "⏳ 打开Cloudn…链接已复制";
+		if (W.__lsBanner) W.__lsBanner(share
+			? "正在打开Cloudn解析分享链接" + (name ? "（" + name + "）" : "") + "：进去选文件点下载，高速。没跳过去就打开Cloudn，链接已复制会自动识别"
+			: "正在打开Cloudn下载直链" + (name ? "（" + name + "）" : "") + "：当前页不是分享链接，直链在Cloudn里可能仍限速；慢就把原分享链接复制到Cloudn解析（高速），或在Cloudn「我的网盘」里找这个文件下");
+		setTimeout(function () { location.href = lsCloudnResolveUrl(text); }, 250);
+		setTimeout(function () { if (btn && label) btn.textContent = label; }, 4000);
+	};
+	W.__lsCloudnDownload = lsCloudnDownload;
+	// 给取链弹窗每个文件加齐动作：Cloudn高速下载 / 多线程下载 / Alook下载 / 光鸭云添加 / 复制直链（MutationObserver 监听，不改核心逻辑）
 	var augmentItems = function () {
 		document.querySelectorAll(".pl-item[data-link]:not([data-ls-alook])").forEach(function (item) {
 			item.setAttribute("data-ls-alook", "1");
@@ -507,7 +538,9 @@
 			var wrap = document.createElement("div");
 			wrap.className = "ls-clean-wrap";
 			var fsize = item.getAttribute("data-size") || "";
-			var b0 = lsMkBtn("🚀 多线程下载", "#7c3aed", "ls-clean-main");
+			var bc0 = lsMkBtn("☁️ Cloudn高速下载", "#0ea5e9", "ls-clean-main");
+			bc0.addEventListener("click", function () { lsCloudnDownload(link, bc0, "☁️ Cloudn高速下载", name); });
+			var b0 = lsMkBtn("🚀 多线程下载", "#7c3aed");
 			b0.addEventListener("click", function () { lsMultiDownload(link, b0, "🚀 多线程下载", name, fsize); });
 			var b1 = lsMkBtn("⬇️ Alook下载", "#16a34a");
 			b1.addEventListener("click", function () { lsAlookDownload(link, b1, "⬇️ Alook下载", name); });
@@ -515,7 +548,7 @@
 			bg.addEventListener("click", function () { lsGuangyaAdd(link, bg, "☁️ 光鸭云添加"); });
 			var b2 = lsMkBtn("📋 复制直链", "#475569", "ls-clean-sub");
 			b2.addEventListener("click", function () { lsCopy(link, b2, "📋 复制直链"); });
-			wrap.appendChild(b0); wrap.appendChild(b1); wrap.appendChild(bg); wrap.appendChild(b2);
+			wrap.appendChild(bc0); wrap.appendChild(b0); wrap.appendChild(b1); wrap.appendChild(bg); wrap.appendChild(b2);
 			var ver = document.createElement("div");
 			ver.textContent = "LinkSwift 手机版 v" + ((W.GM_info && W.GM_info.script && W.GM_info.script.version) || "");
 			ver.style.cssText = "grid-column:1/-1;text-align:center;font-size:11px;color:#94a3b8;margin-top:2px;";
