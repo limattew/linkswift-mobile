@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name              LinkSwift（手机适配版）
 // @namespace         github.com/limattew
-// @version           1.2.4
+// @version           1.2.5
 // @updateURL         https://raw.githubusercontent.com/limattew/linkswift-mobile/main/LinkSwift-mobile.user.js
 // @downloadURL       https://raw.githubusercontent.com/limattew/linkswift-mobile/main/LinkSwift-mobile.user.js
 // @author            Hmjz100、油小猴
@@ -386,7 +386,7 @@
 		if (btn) btn.textContent = "⏳ 探测多线程…";
 		var fail = function (why) {
 			if (btn && label) btn.textContent = label;
-			if (W.__lsBanner) W.__lsBanner("多线程下不了（" + why + "）。这不是脚本坏了：Alook里页面跨域读直链被浏览器CORS拦。改点「☁️ 光鸭云添加」在Alook里转存高速下，或「Alook下载」慢速下");
+			if (W.__lsBanner) W.__lsBanner("多线程下不了（" + why + "）。改点「☁️ 光鸭云添加」在Alook里转存高速下，或「Alook下载」慢速下");
 		};
 		// 探针：Range 0-0，验证 CORS + Range + 总大小
 		fetch(url, { headers: { "Range": "bytes=0-0" }, credentials: "omit" }).then(function (r) {
@@ -394,13 +394,13 @@
 			var total = parseInt((cr.match(/\/(\d+)$/) || [])[1], 10) || size;
 			if (r.status !== 206 || !total) { fail(r.status === 200 ? "直链不支持Range分片" : "探针返回" + r.status); return; }
 			if (total > 1024 * 1024 * 1024) { fail("文件超过1GB内存上限"); return; }
-			// 1.2.3 迅雷：6并发+150ms错峰+分片轮换镜像域名，503换镜像退避重试；其他网盘保持12线程原逻辑
+			// 1.2.5 迅雷：原主机4并发+150ms错峰分片优先（镜像换主机签名不认、真机404），失败才镜像兜底退避重试；其他网盘保持12线程
 			var xlHost = ""; try { xlHost = new URL(url).host; } catch (e) {}
 			var isXL = /xunlei\.com$/i.test(xlHost);
 			var mirrors = [];
 			if (isXL) { mirrors = LS_XL_MIRRORS.slice(); for (var mi = mirrors.length - 1; mi > 0; mi--) { var mj = Math.floor(Math.random() * (mi + 1)); var mt = mirrors[mi]; mirrors[mi] = mirrors[mj]; mirrors[mj] = mt; } }
-			var chunkUrl = function (i, n) { return isXL && mirrors.length ? url.replace(xlHost, mirrors[(i + n) % mirrors.length]) : url; };
-			var THREADS = isXL ? 6 : 12, CHUNK = 1024 * 1024;
+			var chunkUrl = function (i, n) { return isXL && mirrors.length && n >= 2 ? url.replace(xlHost, mirrors[(i + n) % mirrors.length]) : url; };
+			var THREADS = isXL ? 4 : 12, CHUNK = 1024 * 1024;
 			var chunks = [], loaded = 0, next = 0, startT = Date.now(), aborted = false;
 			var totalChunks = Math.ceil(total / CHUNK);
 			var worker = function () {
@@ -419,7 +419,7 @@
 								if (isXL) { var wait = Math.min(3000, 1000 * (n + 1)) + Math.floor(Math.random() * 500); return new Promise(function (res) { setTimeout(res, wait); }).then(function () { return attempt(n + 1); }); }
 								return attempt(n + 1);
 							}
-							aborted = true; throw new Error((e && e.message || e) + (isXL ? "（已轮换镜像重试3次仍失败）" : ""));
+							aborted = true; throw new Error((e && e.message || e) + (isXL ? "（原主机重试+镜像兜底仍失败）" : ""));
 						});
 				};
 				return attempt(0).then(worker);
@@ -435,7 +435,7 @@
 				if (W.__lsBanner) W.__lsBanner("多线程下载完成（" + lsFmtSize(total) + "），已触发Alook保存；没弹保存就到Alook下载管理里看，或长按文件用分享存到「文件」");
 				setTimeout(function () { if (btn && label) btn.textContent = label; }, 4000);
 			}).catch(function (e) { fail("分片请求失败：" + (e && e.message || e)); });
-		}).catch(function (e) { fail("跨域被拦/CORS：" + (e && e.message || "Failed to fetch")); });
+		}).catch(function (e) { fail("探针请求失败：" + (e && e.message || "Failed to fetch")); });
 	};
 	// 光鸭云添加：复制直链 + 在 Alook 内打开光鸭网页版（hash 带链接，光鸭页脚本自动填入云添加框，见 lsGuangyaFill）
 	var lsGuangyaAdd = function (url, btn, label) {
