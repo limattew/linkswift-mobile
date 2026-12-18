@@ -1,0 +1,113 @@
+{
+  "version": "1.2.6",
+  "passed": 21,
+  "total": 21,
+  "results": [
+    {
+      "name": "脚本启动 __lsMainReady",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "浮动「下载助手」按钮出现",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "⚙️ 菜单按钮出现",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "接口捕获文件列表",
+      "ok": true,
+      "detail": "captured=2"
+    },
+    {
+      "name": "取链弹窗渲染",
+      "ok": true,
+      "detail": "title=API 下载 file=米麻薯.zip"
+    },
+    {
+      "name": "弹窗按钮齐全(多线程/Alook/光鸭/复制直链)",
+      "ok": true,
+      "detail": "🚀 多线程下载 | ⬇️ Alook下载 | ☁️ 光鸭云添加 | 📋 复制直链"
+    },
+    {
+      "name": "旧按钮(增强/IDM等)隐藏",
+      "ok": true,
+      "detail": "[{\"t\":\"增强下载 (Be\",\"disp\":\"none\"},{\"t\":\"直接下载\",\"disp\":\"none\"},{\"t\":\"推送至 IDM \",\"disp\":\"none\"},{\"t\":\"复制名称\",\"disp\":\"none\"},{\"t\":\"复制链接\",\"disp\":\"none\"}]"
+    },
+    {
+      "name": "弹窗字号正常(根字号37.5px下标题≤20px)",
+      "ok": true,
+      "detail": "titleFont=17px"
+    },
+    {
+      "name": "弹窗宽度≤94vw",
+      "ok": true,
+      "detail": "w=367/390"
+    },
+    {
+      "name": "弹窗内容区可滑动样式",
+      "ok": true,
+      "detail": "overflowY=auto touchAction=pan-y"
+    },
+    {
+      "name": "弹窗显示版本号 v1.2.6",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "复制直链按钮反馈",
+      "ok": true,
+      "detail": "🚀 多线程下载|⬇️ Alook下载|☁️ 光鸭云添加|✅ 已复制，粘到下载器"
+    },
+    {
+      "name": "多线程下载完成且内容完整",
+      "ok": true,
+      "detail": "name=米麻薯.zip size=3670016 shaMatch=true"
+    },
+    {
+      "name": "多线程进度显示",
+      "ok": true,
+      "detail": "⏳ 多线程 57% · 2.0MB/s"
+    },
+    {
+      "name": "探针+分片请求发出",
+      "ok": true,
+      "detail": "probe+4 chunks"
+    },
+    {
+      "name": "分片503报错横幅(原主机重试+镜像兜底)",
+      "ok": true,
+      "detail": "多线程下不了（分片请求失败：HTTP503（原主机重试+镜像兜底仍失败））。改点「☁️ 光鸭云添加」在Alook里转存高速下，或「Alook下载」慢速下"
+    },
+    {
+      "name": "分片404报错横幅",
+      "ok": true,
+      "detail": "多线程下不了（分片请求失败：HTTP404（原主机重试+镜像兜底仍失败））。改点「☁️ 光鸭云添加」在Alook里转存高速下，或「Alook下载」慢速下"
+    },
+    {
+      "name": "探针403报错横幅",
+      "ok": true,
+      "detail": "多线程下不了（探针返回403）。改点「☁️ 光鸭云添加」在Alook里转存高速下，或「Alook下载」慢速下"
+    },
+    {
+      "name": "读不到勾选时弹文件选择器",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "选择器选文件后取链弹窗",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "页面无未捕获 JS 错误",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "pageErrors": []
+}

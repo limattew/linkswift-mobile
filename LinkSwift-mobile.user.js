@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name              LinkSwift（手机适配版）
 // @namespace         github.com/limattew
-// @version           1.2.5
+// @version           1.2.6
 // @updateURL         https://raw.githubusercontent.com/limattew/linkswift-mobile/main/LinkSwift-mobile.user.js
 // @downloadURL       https://raw.githubusercontent.com/limattew/linkswift-mobile/main/LinkSwift-mobile.user.js
 // @author            Hmjz100、油小猴
@@ -147,7 +147,7 @@
 	var W = window;
 	// GM_info
 	if (typeof W.GM_info === "undefined") {
-		W.GM_info = { script: { author: "Hmjz100、油小猴", name: "LinkSwift（手机适配版）", version: "1.1.3-mobile6" }, scriptHandler: "mobile-polyfill", version: "" };
+		W.GM_info = { script: { author: "Hmjz100、油小猴", name: "LinkSwift（手机适配版）", version: "1.2.6" }, scriptHandler: "mobile-polyfill", version: "" };
 	}
 	// 存储：localStorage
 	var LS_PREFIX = "LinkSwift-mobile:";
@@ -491,6 +491,10 @@
 			var b2 = lsMkBtn("📋 复制直链", "#475569", "ls-clean-sub");
 			b2.addEventListener("click", function () { lsCopy(link, b2, "📋 复制直链"); });
 			wrap.appendChild(b0); wrap.appendChild(b1); wrap.appendChild(bg); wrap.appendChild(b2);
+			var ver = document.createElement("div");
+			ver.textContent = "LinkSwift 手机版 v" + ((W.GM_info && W.GM_info.script && W.GM_info.script.version) || "");
+			ver.style.cssText = "grid-column:1/-1;text-align:center;font-size:11px;color:#94a3b8;margin-top:2px;";
+			wrap.appendChild(ver);
 			var limit = lsDriveLimit();
 			if (limit && limit.ua) {
 				var b4 = lsMkBtn("🔑 复制UA（403时用）", "#b45309", "ls-clean-sub");
@@ -716,9 +720,8 @@
 				for (var i = 0; i < 5 && row && row.parentElement; i++) {
 					var t = (row.innerText || "").trim();
 					if (t && t.length < 200) {
-						Object.values(W.__lsCapturedFiles).forEach(function (f) {
-							if (t.indexOf(f.name) !== -1 && !seen[f.id]) { seen[f.id] = 1; names.push(f.name); }
-						});
+						var hit = Object.values(W.__lsCapturedFiles).filter(function (f) { return t.indexOf(f.name) !== -1; });
+					if (hit.length === 1 && !seen[hit[0].id]) { seen[hit[0].id] = 1; names.push(hit[0].name); }
 					}
 					row = row.parentElement;
 				}
